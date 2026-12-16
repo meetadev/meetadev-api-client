@@ -1,0 +1,49 @@
+{
+  "name": "@meetadev/api-client",
+  "version": "0.1.0",
+  "description": "Typed client for the meetadev public API: blogs, courses, projects and the change feed.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-types.mjs",
+    "sync-spec": "node scripts/sync-spec.mjs && node scripts/generate-types.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "node scripts/generate-types.mjs --check && tsc -p tsconfig.build.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OsegoTech/meetadev-api-client.git"
+  },
+  "homepage": "https://meetadev.com/developers",
+  "bugs": {
+    "url": "https://github.com/OsegoTech/meetadev-api-client/issues"
+  },
+  "keywords": [
+    "meetadev",
+    "api",
+    "sdk",
+    "blogs",
+    "courses"
+  ],
+  "packageManager": "pnpm@10.20.0",
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.8",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "~5.9.3"
+  }
+}

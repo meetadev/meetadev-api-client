@@ -1,0 +1,224 @@
+import { execFileSync } from 'child_process';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import {
+  DEFAULT_BASE_URL,
+  MeetadevApiError,
+  MeetadevClient,
+  ROUTES,
+} from './client';
+
+const KEY = `mad_live_${'A'.repeat(43)}`;
+const root = join(__dirname, '..');
+
+interface DocParameter {
+  name: string;
+  in: string;
+}
+interface DocOperation {
+  parameters?: DocParameter[];
+}
+interface ApiDocument {
+  paths: Record<string, { get?: DocOperation }>;
+}
+
+function isApiDocument(value: unknown): value is ApiDocument {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'paths' in value &&
+    typeof value.paths === 'object' &&
+    value.paths !== null
+  );
+}
+
+const parsedDoc: unknown = JSON.parse(
+  readFileSync(join(root, 'openapi.json'), 'utf8'),
+);
+if (!isApiDocument(parsedDoc)) throw new Error('openapi.json has no paths');
+const doc: ApiDocument = parsedDoc;
+
+function fakeFetch(
+  responses: Array<{
+    status: number;
+    body: string;
+    headers?: Record<string, string>;
+  }>,
+) {
+  const calls: Array<{ url: string; headers: Record<string, string> }> = [];
+  const impl: typeof fetch = (input, init) => {
+    const next = responses.shift() ?? { status: 200, body: '{}' };
+    const headers = init?.headers;
+    calls.push({
+      url:
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url,
+      headers:
+        headers && !Array.isArray(headers) && !(headers instanceof Headers)
+          ? { ...headers }
+          : {},
+    });
+    return Promise.resolve(
+      new Response(next.body, { status: next.status, headers: next.headers }),
+    );
+  };
+  return { impl, calls };
+}
+
+describe('client ↔ API document (drift)', () => {
+  const docPaths = Object.keys(doc.paths).map((p) =>
+    p.replace(/^\/api\/v1/, ''),
+  );
+
+  it('covers every documented route, and only those', () => {
+    expect(
+      Object.values(ROUTES)
+        .map((r) => r.path)
+        .sort(),
+    ).toEqual([...docPaths].sort());
+  });
+
+  it.each(Object.entries(ROUTES))(
+    '%s sends exactly the documented query parameters',
+    (_name, route) => {
+      const op = doc.paths[`/api/v1${route.path}`]?.get;
+      const documented = (op?.parameters ?? [])
+        .filter((p) => p.in === 'query')
+        .map((p) => p.name)
+        .sort();
+      expect([...route.query].sort()).toEqual(documented);
+    },
+  );
+
+  it('src/types.gen.ts is up to date with openapi.json', () => {
+    expect(() =>
+      execFileSync('node', [
+        join(root, 'scripts', 'generate-types.mjs'),
+        '--check',
+      ]),
+    ).not.toThrow();
+  });
+});
+
+describe('MeetadevClient', () => {
+  it('refuses anything but a meetadev key', () => {
+    expect(() => new MeetadevClient({ apiKey: 'sk_live_x' })).toThrow(
+      'mad_live_',
+    );
+  });
+
+  it('sends the key header to the production API by default and encodes paths and queries', async () => {
+    const { impl, calls } = fakeFetch([
+      { status: 200, body: '{"data":[],"nextCursor":null}' },
+      { status: 200, body: '{}' },
+    ]);
+    const client = new MeetadevClient({ apiKey: KEY, fetch: impl });
+    await client.blogs({ author: 'ada', limit: 5, tag: undefined });
+    await client.blog('a b/c');
+    expect(calls[0].url).toBe(
+      `${DEFAULT_BASE_URL}/open/blogs?author=ada&limit=5`,
+    );
+    expect(calls[0].headers).toEqual({
+      'X-Api-Key': KEY,
+      Accept: 'application/json',
+    });
+    expect(calls[1].url).toBe(`${DEFAULT_BASE_URL}/open/blogs/a%20b%2Fc`);
+  });
+
+  it('joins types and stringifies booleans; honours a custom base URL', async () => {
+    const { impl, calls } = fakeFetch([
+      { status: 200, body: '{}' },
+      { status: 200, body: '{}' },
+    ]);
+    const client = new MeetadevClient({
+      apiKey: KEY,
+      fetch: impl,
+      baseUrl: 'http://localhost:3999/api/v1/',
+    });
+    await client.changes({ types: ['blog', 'project'] });
+    await client.courses({ free: true });
+    expect(calls[0].url).toBe(
+      'http://localhost:3999/api/v1/open/changes?types=blog%2Cproject',
+    );
+    expect(calls[1].url).toBe(
+      'http://localhost:3999/api/v1/open/courses?free=true',
+    );
+  });
+
+  it('turns the API error shape into MeetadevApiError with code and Retry-After', async () => {
+    const { impl } = fakeFetch([
+      {
+        status: 429,
+        body: '{"error":{"code":"daily_quota_exceeded","message":"Used up."}}',
+        headers: { 'retry-after': '120' },
+      },
+    ]);
+    const client = new MeetadevClient({ apiKey: KEY, fetch: impl });
+    await expect(client.key()).rejects.toMatchObject({
+      status: 429,
+      code: 'daily_quota_exceeded',
+      message: 'Used up.',
+      retryAfter: 120,
+    });
+  });
+
+  it('a non-JSON error still becomes a MeetadevApiError', async () => {
+    const { impl } = fakeFetch([
+      { status: 502, body: '<html>bad gateway</html>' },
+    ]);
+    const client = new MeetadevClient({ apiKey: KEY, fetch: impl });
+    const err: unknown = await client.key().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(MeetadevApiError);
+    expect(err).toMatchObject({
+      status: 502,
+      code: 'http_502',
+      retryAfter: null,
+    });
+  });
+
+  it('a 2xx body that is not a JSON object is refused (invalid_response)', async () => {
+    const { impl } = fakeFetch([
+      { status: 200, body: '[1,2]' },
+      { status: 200, body: 'not json' },
+    ]);
+    const client = new MeetadevClient({ apiKey: KEY, fetch: impl });
+    await expect(client.key()).rejects.toMatchObject({
+      code: 'invalid_response',
+      status: 200,
+    });
+    await expect(client.key()).rejects.toMatchObject({
+      code: 'invalid_response',
+    });
+  });
+
+  it('syncChanges walks every page and returns the cursor to store', async () => {
+    const { impl, calls } = fakeFetch([
+      {
+        status: 200,
+        body: JSON.stringify({
+          data: [{ type: 'blog', id: '1', change: 'upserted', at: 'x' }],
+          nextCursor: 'c1',
+          hasMore: true,
+        }),
+      },
+      {
+        status: 200,
+        body: JSON.stringify({
+          data: [{ type: 'blog', id: '2', change: 'removed', at: 'y' }],
+          nextCursor: 'c2',
+          hasMore: false,
+        }),
+      },
+    ]);
+    const client = new MeetadevClient({ apiKey: KEY, fetch: impl });
+    const out = await client.syncChanges({ cursor: 'c0', types: ['blog'] });
+    expect(out.changes.map((c) => c.id)).toEqual(['1', '2']);
+    expect(out.nextCursor).toBe('c2');
+    expect(calls.map((c) => new URL(c.url).searchParams.get('cursor'))).toEqual(
+      ['c0', 'c1'],
+    );
+  });
+});

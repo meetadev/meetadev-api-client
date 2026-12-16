@@ -1,0 +1,45 @@
+name: Sync API spec
+
+# Keeps the client in step with the live public API: pulls the API's OpenAPI
+# document, regenerates the types and runs the tests. When anything changed
+# it opens a pull request; the drift tests fail that PR if a route or query
+# parameter changed and `ROUTES` in src/client.ts needs updating by hand.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      openapi_url:
+        description: 'OpenAPI document URL (default: production)'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Pull the live document and regenerate
+        run: pnpm sync-spec
+        env:
+          OPENAPI_URL: ${{ inputs.openapi_url || 'https://api.meetadev.com/api/v1/open/docs-json' }}
+      - name: Test against the new document
+        run: pnpm typecheck && pnpm test
+        continue-on-error: true
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/sync-api-spec
+          commit-message: 'chore: sync openapi.json with the live API'
+          title: 'Sync with the live API document'
+          body: |
+            The public API document changed. `openapi.json` and `src/types.gen.ts` are regenerated.
+            If the checks fail, a route or query parameter changed: update `ROUTES` in `src/client.ts`.
