@@ -139,6 +139,42 @@ export interface ClientOptions {
   baseUrl?: string;
   /** A fetch implementation (defaults to the global `fetch`, Node 18+). */
   fetch?: typeof fetch;
+  /** Abort a request after this many milliseconds (default 30 000). */
+  timeoutMs?: number;
+}
+
+export const DEFAULT_TIMEOUT_MS = 30_000;
+
+/** Hosts where plain http is acceptable: your own machine, for tests. */
+const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * The base URL the key will be sent to: https only (http only to localhost),
+ * so a typo or a hostile config can't send the key in clear text.
+ */
+export function checkedBaseUrl(raw: string): string {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`baseUrl is not a URL: ${raw}`);
+  }
+  const local = LOCAL_HOSTS.has(url.hostname);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) {
+    throw new Error('baseUrl must use https (http is allowed only for localhost).');
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new Error('baseUrl must not carry credentials, a query or a fragment.');
+  }
+  return url.href.replace(/\/+$/, '');
+}
+
+/** A path parameter: non-empty, and never `.` / `..` (which would change the route). */
+export function checkedPathParam(name: string, value: string): string {
+  if (!value || value === '.' || value === '..') {
+    throw new Error(`Invalid ${name}: ${JSON.stringify(value)}`);
+  }
+  return encodeURIComponent(value);
 }
 
 type QueryValue = string | number | boolean | readonly string[] | undefined;
@@ -185,14 +221,17 @@ export class MeetadevClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
+  private readonly timeoutMs: number;
 
   constructor(options: ClientOptions) {
     if (!/^mad_live_[A-Za-z0-9_-]{43}$/.test(options.apiKey)) {
       throw new Error('apiKey must be a meetadev key (mad_live_…).');
     }
     this.apiKey = options.apiKey;
-    this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
-    this.fetchImpl = options.fetch ?? fetch;
+    this.baseUrl = checkedBaseUrl(options.baseUrl ?? DEFAULT_BASE_URL);
+    // Bound: edge runtimes throw "Illegal invocation" for an unbound global fetch.
+    this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
   key(): Promise<OpenKeyViewDto> {
@@ -289,11 +328,7 @@ export class MeetadevClient {
   ): Promise<T> {
     const path = ROUTES[route].path.replace(
       /\{(\w+)\}/g,
-      (_m, name: string) => {
-        const value = pathParams[name];
-        if (!value) throw new Error(`Missing ${name}`);
-        return encodeURIComponent(value);
-      },
+      (_m, name: string) => checkedPathParam(name, pathParams[name] ?? ''),
     );
     const search = new URLSearchParams();
     for (const [name, value] of Object.entries<QueryValue>(query)) {
@@ -305,6 +340,9 @@ export class MeetadevClient {
       `${this.baseUrl}${path}${qs ? `?${qs}` : ''}`,
       {
         headers: { 'X-Api-Key': this.apiKey, Accept: 'application/json' },
+        // Never follow a redirect: the key header would go along to wherever it points.
+        redirect: 'error',
+        signal: AbortSignal.timeout(this.timeoutMs),
       },
     );
     const text = await res.text();

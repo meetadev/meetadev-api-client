@@ -3,9 +3,12 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
   DEFAULT_BASE_URL,
+  DEFAULT_TIMEOUT_MS,
   MeetadevApiError,
   MeetadevClient,
   ROUTES,
+  checkedBaseUrl,
+  checkedPathParam,
 } from './client';
 
 const KEY = `mad_live_${'A'.repeat(43)}`;
@@ -222,3 +225,55 @@ describe('MeetadevClient', () => {
     );
   });
 });
+
+describe('security hardening (audit 2026-12-16)', () => {
+  it.each(['http://api.meetadev.com/api/v1', 'ftp://x.example', 'javascript:alert(1)', 'not a url', 'https://user:pw@api.meetadev.com/api/v1', 'https://api.meetadev.com/api/v1?x=1'])(
+    'refuses base URL %s',
+    (url) => {
+      expect(() => new MeetadevClient({ apiKey: KEY, baseUrl: url })).toThrow();
+    },
+  );
+
+  it.each(['https://api.meetadev.com/api/v1/', 'http://localhost:3001/api/v1', 'http://127.0.0.1:3001/api/v1'])('accepts %s', (url) => {
+    expect(() => checkedBaseUrl(url)).not.toThrow();
+  });
+
+  it.each(['', '.', '..'])('refuses the path parameter %j (it would change the route)', (value) => {
+    expect(() => checkedPathParam('username', value)).toThrow();
+  });
+
+  it('userBlogs("..") never reaches /open/blogs', async () => {
+    const { impl, calls } = fakeFetch([]);
+    const client = new MeetadevClient({ apiKey: KEY, fetch: impl });
+    await expect(client.userBlogs('..')).rejects.toThrow('Invalid username');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('never follows redirects and always sets a timeout', async () => {
+    const seen: RequestInit[] = [];
+    const impl: typeof fetch = (_input, init) => {
+      if (init) seen.push(init);
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    };
+    await new MeetadevClient({ apiKey: KEY, fetch: impl }).key();
+    expect(seen[0].redirect).toBe('error');
+    expect(seen[0].signal).toBeInstanceOf(AbortSignal);
+    expect(DEFAULT_TIMEOUT_MS).toBe(30_000);
+  });
+
+  it('the default fetch is bound to globalThis (edge runtimes reject an unbound call)', async () => {
+    const original = globalThis.fetch;
+    let receiver: unknown = null;
+    globalThis.fetch = function (this: unknown) {
+      receiver = this;
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    };
+    try {
+      await new MeetadevClient({ apiKey: KEY }).key();
+      expect(receiver).toBe(globalThis);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
+

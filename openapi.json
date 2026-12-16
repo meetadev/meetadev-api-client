@@ -1,1 +1,1773 @@
-{"openapi":"3.0.0","paths":{"/api/v1/open/key":{"get":{"operationId":"OpenKeyController_get","parameters":[],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenKeyViewDto"}}}}},"tags":["Key"]}},"/api/v1/open/blogs":{"get":{"operationId":"OpenBlogsController_list","parameters":[{"name":"author","required":false,"in":"query","description":"Author handle, with or without @.","schema":{"maxLength":60,"pattern":"^@?[A-Za-z0-9_.-]+$","type":"string"}},{"name":"tag","required":false,"in":"query","schema":{"maxLength":60,"type":"string"}},{"name":"series","required":false,"in":"query","description":"Series slug.","schema":{"maxLength":300,"type":"string"}},{"name":"limit","required":false,"in":"query","description":"Items per page, 1–100 (default 20).","schema":{"minimum":1,"maximum":100,"type":"number"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from the previous page.","schema":{"maxLength":200,"type":"string"}},{"name":"updatedSince","required":false,"in":"query","description":"ISO 8601: only items updated at or after this time.","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenBlogListDto"}}}}},"summary":"Published posts, newest first. Filters combine.","tags":["Blogs"]}},"/api/v1/open/blogs/{slug}":{"get":{"operationId":"OpenBlogsController_get","parameters":[{"name":"slug","required":true,"in":"path","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenBlogDto"}}}}},"tags":["Blogs"]}},"/api/v1/open/series/{slug}":{"get":{"operationId":"OpenBlogsController_series","parameters":[{"name":"slug","required":true,"in":"path","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenSeriesDto"}}}}},"tags":["Blogs"]}},"/api/v1/open/courses":{"get":{"operationId":"OpenCoursesController_list","parameters":[{"name":"creator","required":false,"in":"query","description":"Creator handle, with or without @.","schema":{"maxLength":60,"pattern":"^@?[A-Za-z0-9_.-]+$","type":"string"}},{"name":"topic","required":false,"in":"query","schema":{"maxLength":60,"type":"string"}},{"name":"level","required":false,"in":"query","schema":{"type":"string","enum":["beginner","intermediate","advanced"]}},{"name":"free","required":false,"in":"query","description":"`true` = free courses only, `false` = paid only.","schema":{"type":"string","enum":["true","false"]}},{"name":"limit","required":false,"in":"query","description":"Items per page, 1–100 (default 20).","schema":{"minimum":1,"maximum":100,"type":"number"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from the previous page.","schema":{"maxLength":200,"type":"string"}},{"name":"updatedSince","required":false,"in":"query","description":"ISO 8601: only items updated at or after this time.","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenCourseListDto"}}}}},"summary":"Published courses, newest first. Filters combine.","tags":["Courses"]}},"/api/v1/open/courses/{id}":{"get":{"operationId":"OpenCoursesController_get","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenCourseDto"}}}}},"tags":["Courses"]}},"/api/v1/open/courses/{id}/lessons/{lessonId}":{"get":{"operationId":"OpenCoursesController_lesson","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"string"}},{"name":"lessonId","required":true,"in":"path","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenCourseLessonDto"}}}}},"tags":["Courses"]}},"/api/v1/open/projects":{"get":{"operationId":"OpenProjectsController_list","parameters":[{"name":"owner","required":false,"in":"query","description":"Owner handle, with or without @.","schema":{"maxLength":60,"pattern":"^@?[A-Za-z0-9_.-]+$","type":"string"}},{"name":"technology","required":false,"in":"query","description":"One technology, any case (e.g. `react`).","schema":{"maxLength":60,"type":"string"}},{"name":"openSource","required":false,"in":"query","description":"`true` = open source only, `false` = closed only.","schema":{"type":"string","enum":["true","false"]}},{"name":"limit","required":false,"in":"query","description":"Items per page, 1–100 (default 20).","schema":{"minimum":1,"maximum":100,"type":"number"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from the previous page.","schema":{"maxLength":200,"type":"string"}},{"name":"updatedSince","required":false,"in":"query","description":"ISO 8601: only items updated at or after this time.","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenProjectListDto"}}}}},"tags":["Projects & people"]}},"/api/v1/open/projects/{id}":{"get":{"operationId":"OpenProjectsController_get","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenProjectDto"}}}}},"tags":["Projects & people"]}},"/api/v1/open/users/{username}":{"get":{"operationId":"OpenProjectsController_user","parameters":[{"name":"username","required":true,"in":"path","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenUserDto"}}}}},"tags":["Projects & people"]}},"/api/v1/open/users/{username}/blogs":{"get":{"operationId":"OpenProjectsController_userBlogs","parameters":[{"name":"username","required":true,"in":"path","schema":{"type":"string"}},{"name":"limit","required":false,"in":"query","description":"Items per page, 1–100 (default 20).","schema":{"minimum":1,"maximum":100,"type":"number"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from the previous page.","schema":{"maxLength":200,"type":"string"}},{"name":"updatedSince","required":false,"in":"query","description":"ISO 8601: only items updated at or after this time.","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenBlogListDto"}}}}},"tags":["Projects & people"]}},"/api/v1/open/users/{username}/courses":{"get":{"operationId":"OpenProjectsController_userCourses","parameters":[{"name":"username","required":true,"in":"path","schema":{"type":"string"}},{"name":"limit","required":false,"in":"query","description":"Items per page, 1–100 (default 20).","schema":{"minimum":1,"maximum":100,"type":"number"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from the previous page.","schema":{"maxLength":200,"type":"string"}},{"name":"updatedSince","required":false,"in":"query","description":"ISO 8601: only items updated at or after this time.","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenCourseListDto"}}}}},"tags":["Projects & people"]}},"/api/v1/open/users/{username}/projects":{"get":{"operationId":"OpenProjectsController_userProjects","parameters":[{"name":"username","required":true,"in":"path","schema":{"type":"string"}},{"name":"limit","required":false,"in":"query","description":"Items per page, 1–100 (default 20).","schema":{"minimum":1,"maximum":100,"type":"number"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from the previous page.","schema":{"maxLength":200,"type":"string"}},{"name":"updatedSince","required":false,"in":"query","description":"ISO 8601: only items updated at or after this time.","schema":{"type":"string"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenProjectListDto"}}}}},"tags":["Projects & people"]}},"/api/v1/open/changes":{"get":{"operationId":"OpenChangesController_list","parameters":[{"name":"since","required":false,"in":"query","description":"ISO 8601: changes at or after this time. Omit (with no cursor) to start from the oldest kept change.","schema":{"type":"string"}},{"name":"cursor","required":false,"in":"query","description":"`nextCursor` from your last call: resume exactly where you stopped.","schema":{"maxLength":200,"type":"string"}},{"name":"types","required":false,"in":"query","description":"Comma-separated: `blog`, `course`, `project`. Defaults to every type your key may read.","schema":{"minItems":1,"type":"array","items":{"type":"string","enum":["blog","course","project"]}}},{"name":"limit","required":false,"in":"query","schema":{"minimum":1,"maximum":100,"type":"number"}}],"responses":{"200":{"description":"","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OpenChangesPageDto"}}}}},"tags":["Changes"]}}},"info":{"title":"meetadev Public API","description":"Read public meetadev blogs, courses and projects from your own site or app.\n\n**Auth.** Create a key in Settings › Developers on meetadev, then send it as `X-Api-Key: mad_live_…` or `Authorization: Bearer mad_live_…`. Keep it on your server: never ship it in browser or app code.\n\n**Limits (free).** 60 requests a minute and 10,000 a day per key. Over the limit you get `429` with `Retry-After`.\n\n**Errors.** Every error is `{ \"error\": { \"code\": \"…\", \"message\": \"…\" } }`. Codes: `missing_api_key`, `invalid_api_key`, `insufficient_scope`, `not_found`, `bad_request`, `invalid_cursor`, `lesson_locked`, `rate_limited`, `daily_quota_exceeded`, `resync_required`.\n\n**Paging.** Lists return `{ data, nextCursor }`; pass `nextCursor` as `cursor` until it is `null`. `limit` is 1–100 (default 20). `updatedSince` (ISO 8601) narrows any list.\n\n**Sync.** Call `GET /open/changes` with the `nextCursor` you stored last time: refetch every `upserted` item and delete every `removed` one. Removals are kept 90 days; an older position answers `410 resync_required`.\n\n**Using the content.** Wherever you show a post, course or project, link to its `url` on meetadev. When you republish a post's full text, add `<link rel=\"canonical\" href=\"{canonicalUrl}\">`. Delete content that `/open/changes` reports as removed; members can opt out and content can be taken down.","version":"1","contact":{}},"tags":[],"servers":[],"components":{"securitySchemes":{"api-key":{"type":"apiKey","in":"header","name":"X-Api-Key","description":"Your key: mad_live_…"}},"schemas":{"OpenKeyInfoDto":{"type":"object","properties":{"name":{"type":"string"},"prefix":{"type":"string","description":"`mad_live_` + the first 8 characters: how the key shows in Settings › Developers."},"scopes":{"type":"array","items":{"type":"string","enum":["blogs:read","courses:read","projects:read"]}}},"required":["name","prefix","scopes"]},"OpenKeyLimitsDto":{"type":"object","properties":{"perMinute":{"type":"number"},"perDay":{"type":"number"}},"required":["perMinute","perDay"]},"OpenKeyViewDto":{"type":"object","properties":{"key":{"$ref":"#/components/schemas/OpenKeyInfoDto"},"limits":{"$ref":"#/components/schemas/OpenKeyLimitsDto"}},"required":["key","limits"]},"OpenPersonDto":{"type":"object","properties":{"username":{"type":"string","description":"Handle, without the @."},"name":{"type":"string","description":"Display name (the handle when no name is set)."},"avatarUrl":{"type":"string","nullable":true},"url":{"type":"string","description":"Their public profile page."}},"required":["username","name","avatarUrl","url"]},"OpenBlogSeriesRefDto":{"type":"object","properties":{"slug":{"type":"string"},"title":{"type":"string"},"part":{"type":"number","nullable":true,"description":"1-based position in the series, when set."},"url":{"type":"string"}},"required":["slug","title","part","url"]},"OpenBlogSummaryDto":{"type":"object","properties":{"id":{"type":"string"},"slug":{"type":"string","description":"Current slug; old slugs still resolve on `GET /open/blogs/{slug}`."},"title":{"type":"string"},"summary":{"type":"string"},"coverImageUrl":{"type":"string","nullable":true},"tags":{"description":"Lower-case hashtags, alphabetical.","type":"array","items":{"type":"string"}},"readingMinutes":{"type":"number"},"publishedAt":{"type":"string"},"updatedAt":{"type":"string"},"url":{"type":"string","description":"The post on meetadev. Link to it wherever you show the post."},"canonicalUrl":{"type":"string","description":"Point `<link rel=\"canonical\">` here when you republish the full text:\nthe author's original for a cross-post, otherwise `url`."},"author":{"$ref":"#/components/schemas/OpenPersonDto"},"series":{"nullable":true,"type":"object","allOf":[{"$ref":"#/components/schemas/OpenBlogSeriesRefDto"}]}},"required":["id","slug","title","summary","coverImageUrl","tags","readingMinutes","publishedAt","updatedAt","url","canonicalUrl","author","series"]},"OpenBlogListDto":{"type":"object","properties":{"data":{"type":"array","items":{"$ref":"#/components/schemas/OpenBlogSummaryDto"}},"nextCursor":{"type":"string","nullable":true,"description":"Pass as `cursor` for the next page; null on the last page."}},"required":["data","nextCursor"]},"OpenBlogDto":{"type":"object","properties":{"id":{"type":"string"},"slug":{"type":"string","description":"Current slug; old slugs still resolve on `GET /open/blogs/{slug}`."},"title":{"type":"string"},"summary":{"type":"string"},"coverImageUrl":{"type":"string","nullable":true},"tags":{"description":"Lower-case hashtags, alphabetical.","type":"array","items":{"type":"string"}},"readingMinutes":{"type":"number"},"publishedAt":{"type":"string"},"updatedAt":{"type":"string"},"url":{"type":"string","description":"The post on meetadev. Link to it wherever you show the post."},"canonicalUrl":{"type":"string","description":"Point `<link rel=\"canonical\">` here when you republish the full text:\nthe author's original for a cross-post, otherwise `url`."},"author":{"$ref":"#/components/schemas/OpenPersonDto"},"series":{"nullable":true,"type":"object","allOf":[{"$ref":"#/components/schemas/OpenBlogSeriesRefDto"}]},"contentHtml":{"type":"string","description":"Sanitised HTML (the same allow-list the site renders)."}},"required":["id","slug","title","summary","coverImageUrl","tags","readingMinutes","publishedAt","updatedAt","url","canonicalUrl","author","series","contentHtml"]},"OpenSeriesDto":{"type":"object","properties":{"slug":{"type":"string"},"title":{"type":"string"},"description":{"type":"string","nullable":true},"coverImageUrl":{"type":"string","nullable":true},"url":{"type":"string"},"author":{"$ref":"#/components/schemas/OpenPersonDto"},"posts":{"description":"Published posts in series order.","type":"array","items":{"$ref":"#/components/schemas/OpenBlogSummaryDto"}}},"required":["slug","title","description","coverImageUrl","url","author","posts"]},"OpenCoursePriceDto":{"type":"object","properties":{"amountMinor":{"type":"number","description":"Minor units (cents), e.g. 150000 = KES 1,500.00."},"currency":{"type":"string","description":"ISO 4217."}},"required":["amountMinor","currency"]},"OpenCourseRatingDto":{"type":"object","properties":{"average":{"type":"number","description":"0–5, one decimal."},"count":{"type":"number"}},"required":["average","count"]},"OpenCourseSummaryDto":{"type":"object","properties":{"id":{"type":"string","description":"Stable id; use it for `GET /open/courses/{id}`."},"slug":{"type":"string"},"title":{"type":"string"},"subtitle":{"type":"string","nullable":true},"coverUrl":{"type":"string","nullable":true},"coverAlt":{"type":"string","nullable":true},"level":{"nullable":true,"enum":["intermediate","advanced","beginner"],"type":"string"},"language":{"type":"string","description":"BCP 47, e.g. `en`."},"topics":{"type":"array","items":{"type":"string"}},"isFree":{"type":"boolean"},"price":{"nullable":true,"description":"Null for a free course.","type":"object","allOf":[{"$ref":"#/components/schemas/OpenCoursePriceDto"}]},"rating":{"$ref":"#/components/schemas/OpenCourseRatingDto"},"studentsCount":{"type":"number"},"modulesCount":{"type":"number"},"lessonsCount":{"type":"number"},"durationMinutes":{"type":"number","description":"Estimated length in minutes."},"publishedAt":{"type":"string"},"updatedAt":{"type":"string"},"url":{"type":"string","description":"The course page on meetadev, where people enrol."},"creator":{"$ref":"#/components/schemas/OpenPersonDto"}},"required":["id","slug","title","subtitle","coverUrl","coverAlt","level","language","topics","isFree","price","rating","studentsCount","modulesCount","lessonsCount","durationMinutes","publishedAt","updatedAt","url","creator"]},"OpenCourseListDto":{"type":"object","properties":{"data":{"type":"array","items":{"$ref":"#/components/schemas/OpenCourseSummaryDto"}},"nextCursor":{"type":"string","nullable":true}},"required":["data","nextCursor"]},"OpenCourseIntroVideoDto":{"type":"object","properties":{"provider":{"type":"string"},"embedUrl":{"type":"string","description":"An embeddable player URL (YouTube no-cookie, Vimeo, Loom, Wistia)."},"title":{"type":"string","nullable":true},"thumbnailUrl":{"type":"string","nullable":true},"durationSeconds":{"type":"number","nullable":true}},"required":["provider","embedUrl","title","thumbnailUrl","durationSeconds"]},"OpenCourseLessonRefDto":{"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"type":{"enum":["article","quiz"],"type":"string"},"readingMinutes":{"type":"number"},"open":{"type":"boolean","description":"True when anyone may read it: `GET /open/courses/{id}/lessons/{lessonId}` serves it."}},"required":["id","title","type","readingMinutes","open"]},"OpenCourseModuleDto":{"type":"object","properties":{"id":{"type":"string"},"position":{"type":"number","description":"1-based."},"title":{"type":"string"},"summary":{"type":"string","nullable":true},"lessons":{"type":"array","items":{"$ref":"#/components/schemas/OpenCourseLessonRefDto"}}},"required":["id","position","title","summary","lessons"]},"OpenCourseDto":{"type":"object","properties":{"id":{"type":"string","description":"Stable id; use it for `GET /open/courses/{id}`."},"slug":{"type":"string"},"title":{"type":"string"},"subtitle":{"type":"string","nullable":true},"coverUrl":{"type":"string","nullable":true},"coverAlt":{"type":"string","nullable":true},"level":{"nullable":true,"enum":["intermediate","advanced","beginner"],"type":"string"},"language":{"type":"string","description":"BCP 47, e.g. `en`."},"topics":{"type":"array","items":{"type":"string"}},"isFree":{"type":"boolean"},"price":{"nullable":true,"description":"Null for a free course.","type":"object","allOf":[{"$ref":"#/components/schemas/OpenCoursePriceDto"}]},"rating":{"$ref":"#/components/schemas/OpenCourseRatingDto"},"studentsCount":{"type":"number"},"modulesCount":{"type":"number"},"lessonsCount":{"type":"number"},"durationMinutes":{"type":"number","description":"Estimated length in minutes."},"publishedAt":{"type":"string"},"updatedAt":{"type":"string"},"url":{"type":"string","description":"The course page on meetadev, where people enrol."},"creator":{"$ref":"#/components/schemas/OpenPersonDto"},"description":{"type":"string","nullable":true},"descriptionHtml":{"type":"string","nullable":true,"description":"Sanitised HTML of the description."},"outcomes":{"type":"array","items":{"type":"string"}},"requirements":{"type":"array","items":{"type":"string"}},"moduleLabel":{"type":"string","description":"What the course calls its sections: `module`, `chapter`, `part`, …"},"introVideo":{"nullable":true,"type":"object","allOf":[{"$ref":"#/components/schemas/OpenCourseIntroVideoDto"}]},"modules":{"type":"array","items":{"$ref":"#/components/schemas/OpenCourseModuleDto"}}},"required":["id","slug","title","subtitle","coverUrl","coverAlt","level","language","topics","isFree","price","rating","studentsCount","modulesCount","lessonsCount","durationMinutes","publishedAt","updatedAt","url","creator","description","descriptionHtml","outcomes","requirements","moduleLabel","introVideo","modules"]},"OpenCourseLessonDto":{"type":"object","properties":{"id":{"type":"string"},"courseId":{"type":"string"},"title":{"type":"string"},"type":{"enum":["article","quiz"],"type":"string"},"readingMinutes":{"type":"number"},"contentHtml":{"type":"string","nullable":true,"description":"Sanitised HTML for an article; null for a quiz (questions stay on meetadev)."},"url":{"type":"string","description":"The lesson on meetadev."}},"required":["id","courseId","title","type","readingMinutes","contentHtml","url"]},"OpenProjectDto":{"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"technologies":{"type":"array","items":{"type":"string"}},"isOpenSource":{"type":"boolean"},"liveLink":{"type":"string","nullable":true},"gitRepo":{"type":"string","nullable":true},"coverImageUrl":{"type":"string","nullable":true},"imageUrls":{"type":"array","items":{"type":"string"}},"status":{"enum":["archived","cancelled","completed","ongoing","paused"],"type":"string"},"category":{"type":"string","nullable":true,"description":"personal, professional, academic, freelance, open-source, client-work."},"startDate":{"type":"string","nullable":true,"description":"ISO date."},"endDate":{"type":"string","nullable":true},"likesCount":{"type":"number"},"viewsCount":{"type":"number"},"createdAt":{"type":"string"},"updatedAt":{"type":"string"},"url":{"type":"string","description":"The project on meetadev."},"owner":{"$ref":"#/components/schemas/OpenPersonDto"}},"required":["id","title","description","technologies","isOpenSource","liveLink","gitRepo","coverImageUrl","imageUrls","status","category","startDate","endDate","likesCount","viewsCount","createdAt","updatedAt","url","owner"]},"OpenProjectListDto":{"type":"object","properties":{"data":{"type":"array","items":{"$ref":"#/components/schemas/OpenProjectDto"}},"nextCursor":{"type":"string","nullable":true}},"required":["data","nextCursor"]},"OpenUserDto":{"type":"object","properties":{"username":{"type":"string","description":"Handle, without the @."},"name":{"type":"string","description":"Display name (the handle when no name is set)."},"avatarUrl":{"type":"string","nullable":true},"url":{"type":"string","description":"Their public profile page."},"bio":{"type":"string","nullable":true},"counts":{"type":"object","properties":{"blogs":{"type":"number"},"courses":{"type":"number"},"projects":{"type":"number"}},"required":["blogs","courses","projects"]}},"required":["username","name","avatarUrl","url","bio","counts"]},"OpenChangeDto":{"type":"object","properties":{"type":{"enum":["course","blog","project"],"type":"string"},"id":{"type":"string"},"change":{"description":"`upserted`: (re)fetch it. `removed`: delete your copy.","enum":["removed","upserted"],"type":"string"},"at":{"type":"string"}},"required":["type","id","change","at"]},"OpenChangesPageDto":{"type":"object","properties":{"data":{"type":"array","items":{"$ref":"#/components/schemas/OpenChangeDto"}},"nextCursor":{"type":"string","nullable":true,"description":"Store it and pass it as `cursor` next time; it is kept even on the last page."},"hasMore":{"type":"boolean"}},"required":["data","nextCursor","hasMore"]}}},"security":[{"api-key":[]}]}
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/open/key": {
+      "get": {
+        "operationId": "OpenKeyController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenKeyViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Key"
+        ]
+      }
+    },
+    "/api/v1/open/blogs": {
+      "get": {
+        "operationId": "OpenBlogsController_list",
+        "parameters": [
+          {
+            "name": "author",
+            "required": false,
+            "in": "query",
+            "description": "Author handle, with or without @.",
+            "schema": {
+              "maxLength": 60,
+              "pattern": "^@?[A-Za-z0-9_.-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "series",
+            "required": false,
+            "in": "query",
+            "description": "Series slug.",
+            "schema": {
+              "maxLength": 300,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100 (default 20).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from the previous page.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: only items updated at or after this time.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenBlogListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Published posts, newest first. Filters combine.",
+        "tags": [
+          "Blogs"
+        ]
+      }
+    },
+    "/api/v1/open/blogs/{slug}": {
+      "get": {
+        "operationId": "OpenBlogsController_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenBlogDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Blogs"
+        ]
+      }
+    },
+    "/api/v1/open/series/{slug}": {
+      "get": {
+        "operationId": "OpenBlogsController_series",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenSeriesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Blogs"
+        ]
+      }
+    },
+    "/api/v1/open/courses": {
+      "get": {
+        "operationId": "OpenCoursesController_list",
+        "parameters": [
+          {
+            "name": "creator",
+            "required": false,
+            "in": "query",
+            "description": "Creator handle, with or without @.",
+            "schema": {
+              "maxLength": 60,
+              "pattern": "^@?[A-Za-z0-9_.-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "advanced"
+              ]
+            }
+          },
+          {
+            "name": "free",
+            "required": false,
+            "in": "query",
+            "description": "`true` = free courses only, `false` = paid only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100 (default 20).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from the previous page.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: only items updated at or after this time.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCourseListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Published courses, newest first. Filters combine.",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/open/courses/{id}": {
+      "get": {
+        "operationId": "OpenCoursesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCourseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/open/courses/{id}/lessons/{lessonId}": {
+      "get": {
+        "operationId": "OpenCoursesController_lesson",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCourseLessonDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/open/projects": {
+      "get": {
+        "operationId": "OpenProjectsController_list",
+        "parameters": [
+          {
+            "name": "owner",
+            "required": false,
+            "in": "query",
+            "description": "Owner handle, with or without @.",
+            "schema": {
+              "maxLength": 60,
+              "pattern": "^@?[A-Za-z0-9_.-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "technology",
+            "required": false,
+            "in": "query",
+            "description": "One technology, any case (e.g. `react`).",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "openSource",
+            "required": false,
+            "in": "query",
+            "description": "`true` = open source only, `false` = closed only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100 (default 20).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from the previous page.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: only items updated at or after this time.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenProjectListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects & people"
+        ]
+      }
+    },
+    "/api/v1/open/projects/{id}": {
+      "get": {
+        "operationId": "OpenProjectsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects & people"
+        ]
+      }
+    },
+    "/api/v1/open/users/{username}": {
+      "get": {
+        "operationId": "OpenProjectsController_user",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenUserDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects & people"
+        ]
+      }
+    },
+    "/api/v1/open/users/{username}/blogs": {
+      "get": {
+        "operationId": "OpenProjectsController_userBlogs",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100 (default 20).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from the previous page.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: only items updated at or after this time.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenBlogListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects & people"
+        ]
+      }
+    },
+    "/api/v1/open/users/{username}/courses": {
+      "get": {
+        "operationId": "OpenProjectsController_userCourses",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100 (default 20).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from the previous page.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: only items updated at or after this time.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCourseListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects & people"
+        ]
+      }
+    },
+    "/api/v1/open/users/{username}/projects": {
+      "get": {
+        "operationId": "OpenProjectsController_userProjects",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page, 1–100 (default 20).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from the previous page.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: only items updated at or after this time.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenProjectListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects & people"
+        ]
+      }
+    },
+    "/api/v1/open/changes": {
+      "get": {
+        "operationId": "OpenChangesController_list",
+        "parameters": [
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "description": "ISO 8601: changes at or after this time. Omit (with no cursor) to start from the oldest kept change.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` from your last call: resume exactly where you stopped.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "types",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated: `blog`, `course`, `project`. Defaults to every type your key may read.",
+            "schema": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "blog",
+                  "course",
+                  "project"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenChangesPageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Changes"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "meetadev Public API",
+    "description": "Read public meetadev blogs, courses and projects from your own site or app.\n\n**Auth.** Create a key in Settings › Developers on meetadev, then send it as `X-Api-Key: mad_live_…` or `Authorization: Bearer mad_live_…`. Keep it on your server: never ship it in browser or app code.\n\n**Limits (free).** 60 requests a minute and 10,000 a day per key, and 30,000 a day per account across all its keys. Over a limit you get `429` with `Retry-After` (seconds).\n\n**Rendering safely.** Every text field is plain text: escape it like any user input. HTML appears only in `contentHtml` and `descriptionHtml`, already sanitised to a safe allow-list. Every URL field is an absolute `https:` URL (project links may be `http:`) or `null`. Responses are `Cache-Control: private`: never put them in a shared cache.\n\n**Errors.** Every error is `{ \"error\": { \"code\": \"…\", \"message\": \"…\" } }`. Codes: `missing_api_key`, `invalid_api_key`, `insufficient_scope`, `not_found`, `bad_request`, `invalid_cursor`, `lesson_locked`, `rate_limited`, `daily_quota_exceeded`, `resync_required`.\n\n**Paging.** Lists return `{ data, nextCursor }`; pass `nextCursor` as `cursor` until it is `null`. `limit` is 1–100 (default 20). `updatedSince` (ISO 8601) narrows any list.\n\n**Sync.** Call `GET /open/changes` with the `nextCursor` you stored last time: refetch every `upserted` item and delete every `removed` one. Removals are kept 90 days; an older position answers `410 resync_required`.\n\n**Using the content.** Wherever you show a post, course or project, link to its `url` on meetadev. When you republish a post's full text, add `<link rel=\"canonical\" href=\"{canonicalUrl}\">`. Delete content that `/open/changes` reports as removed; members can opt out and content can be taken down.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "api-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key",
+        "description": "Your key: mad_live_…"
+      }
+    },
+    "schemas": {
+      "OpenKeyInfoDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "`mad_live_` + the first 8 characters: how the key shows in Settings › Developers."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "blogs:read",
+                "courses:read",
+                "projects:read"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "prefix",
+          "scopes"
+        ]
+      },
+      "OpenKeyLimitsDto": {
+        "type": "object",
+        "properties": {
+          "perMinute": {
+            "type": "number"
+          },
+          "perDay": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "perMinute",
+          "perDay"
+        ]
+      },
+      "OpenKeyViewDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/OpenKeyInfoDto"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/OpenKeyLimitsDto"
+          }
+        },
+        "required": [
+          "key",
+          "limits"
+        ]
+      },
+      "OpenPersonDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Handle, without the @."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name (the handle when no name is set)."
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "Their public profile page."
+          }
+        },
+        "required": [
+          "username",
+          "name",
+          "avatarUrl",
+          "url"
+        ]
+      },
+      "OpenBlogSeriesRefDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "part": {
+            "type": "number",
+            "nullable": true,
+            "description": "1-based position in the series, when set."
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "part",
+          "url"
+        ]
+      },
+      "OpenBlogSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Current slug; old slugs still resolve on `GET /open/blogs/{slug}`."
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "description": "Lower-case hashtags, alphabetical.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "readingMinutes": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The post on meetadev. Link to it wherever you show the post."
+          },
+          "canonicalUrl": {
+            "type": "string",
+            "description": "Point `<link rel=\"canonical\">` here when you republish the full text:\nthe author's original for a cross-post, otherwise `url`."
+          },
+          "author": {
+            "$ref": "#/components/schemas/OpenPersonDto"
+          },
+          "series": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenBlogSeriesRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "coverImageUrl",
+          "tags",
+          "readingMinutes",
+          "publishedAt",
+          "updatedAt",
+          "url",
+          "canonicalUrl",
+          "author",
+          "series"
+        ]
+      },
+      "OpenBlogListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenBlogSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last page."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor"
+        ]
+      },
+      "OpenBlogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Current slug; old slugs still resolve on `GET /open/blogs/{slug}`."
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "description": "Lower-case hashtags, alphabetical.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "readingMinutes": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The post on meetadev. Link to it wherever you show the post."
+          },
+          "canonicalUrl": {
+            "type": "string",
+            "description": "Point `<link rel=\"canonical\">` here when you republish the full text:\nthe author's original for a cross-post, otherwise `url`."
+          },
+          "author": {
+            "$ref": "#/components/schemas/OpenPersonDto"
+          },
+          "series": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenBlogSeriesRefDto"
+              }
+            ]
+          },
+          "contentHtml": {
+            "type": "string",
+            "description": "Sanitised HTML (the same allow-list the site renders)."
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "coverImageUrl",
+          "tags",
+          "readingMinutes",
+          "publishedAt",
+          "updatedAt",
+          "url",
+          "canonicalUrl",
+          "author",
+          "series",
+          "contentHtml"
+        ]
+      },
+      "OpenSeriesDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/OpenPersonDto"
+          },
+          "posts": {
+            "description": "Published posts in series order: the first 100.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenBlogSummaryDto"
+            }
+          },
+          "hasMorePosts": {
+            "type": "boolean",
+            "description": "More than 100 posts: page through all of them with `GET /open/blogs?series={slug}`."
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "description",
+          "coverImageUrl",
+          "url",
+          "author",
+          "posts",
+          "hasMorePosts"
+        ]
+      },
+      "OpenCoursePriceDto": {
+        "type": "object",
+        "properties": {
+          "amountMinor": {
+            "type": "number",
+            "description": "Minor units (cents), e.g. 150000 = KES 1,500.00."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217."
+          }
+        },
+        "required": [
+          "amountMinor",
+          "currency"
+        ]
+      },
+      "OpenCourseRatingDto": {
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": "number",
+            "description": "0–5, one decimal."
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "average",
+          "count"
+        ]
+      },
+      "OpenCourseSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable id; use it for `GET /open/courses/{id}`."
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverAlt": {
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "nullable": true,
+            "enum": [
+              "intermediate",
+              "advanced",
+              "beginner"
+            ],
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "description": "BCP 47, e.g. `en`."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "price": {
+            "nullable": true,
+            "description": "Null for a free course.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCoursePriceDto"
+              }
+            ]
+          },
+          "rating": {
+            "$ref": "#/components/schemas/OpenCourseRatingDto"
+          },
+          "studentsCount": {
+            "type": "number"
+          },
+          "modulesCount": {
+            "type": "number"
+          },
+          "lessonsCount": {
+            "type": "number"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "description": "Estimated length in minutes."
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The course page on meetadev, where people enrol."
+          },
+          "creator": {
+            "$ref": "#/components/schemas/OpenPersonDto"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "subtitle",
+          "coverUrl",
+          "coverAlt",
+          "level",
+          "language",
+          "topics",
+          "isFree",
+          "price",
+          "rating",
+          "studentsCount",
+          "modulesCount",
+          "lessonsCount",
+          "durationMinutes",
+          "publishedAt",
+          "updatedAt",
+          "url",
+          "creator"
+        ]
+      },
+      "OpenCourseListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenCourseSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor"
+        ]
+      },
+      "OpenCourseIntroVideoDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "embedUrl": {
+            "type": "string",
+            "description": "An embeddable player URL (YouTube no-cookie, Vimeo, Loom, Wistia)."
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "durationSeconds": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "embedUrl",
+          "title",
+          "thumbnailUrl",
+          "durationSeconds"
+        ]
+      },
+      "OpenCourseLessonRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "article",
+              "quiz"
+            ],
+            "type": "string"
+          },
+          "readingMinutes": {
+            "type": "number"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "True when anyone may read it: `GET /open/courses/{id}/lessons/{lessonId}` serves it."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "readingMinutes",
+          "open"
+        ]
+      },
+      "OpenCourseModuleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "description": "1-based."
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenCourseLessonRefDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "title",
+          "summary",
+          "lessons"
+        ]
+      },
+      "OpenCourseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable id; use it for `GET /open/courses/{id}`."
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverAlt": {
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "nullable": true,
+            "enum": [
+              "intermediate",
+              "advanced",
+              "beginner"
+            ],
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "description": "BCP 47, e.g. `en`."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "price": {
+            "nullable": true,
+            "description": "Null for a free course.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCoursePriceDto"
+              }
+            ]
+          },
+          "rating": {
+            "$ref": "#/components/schemas/OpenCourseRatingDto"
+          },
+          "studentsCount": {
+            "type": "number"
+          },
+          "modulesCount": {
+            "type": "number"
+          },
+          "lessonsCount": {
+            "type": "number"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "description": "Estimated length in minutes."
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The course page on meetadev, where people enrol."
+          },
+          "creator": {
+            "$ref": "#/components/schemas/OpenPersonDto"
+          },
+          "descriptionText": {
+            "type": "string",
+            "nullable": true,
+            "description": "Plain text (all markup removed). Escape it like any text."
+          },
+          "descriptionHtml": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sanitised HTML of the description."
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "moduleLabel": {
+            "type": "string",
+            "description": "What the course calls its sections: `module`, `chapter`, `part`, …"
+          },
+          "introVideo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCourseIntroVideoDto"
+              }
+            ]
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenCourseModuleDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "subtitle",
+          "coverUrl",
+          "coverAlt",
+          "level",
+          "language",
+          "topics",
+          "isFree",
+          "price",
+          "rating",
+          "studentsCount",
+          "modulesCount",
+          "lessonsCount",
+          "durationMinutes",
+          "publishedAt",
+          "updatedAt",
+          "url",
+          "creator",
+          "descriptionText",
+          "descriptionHtml",
+          "outcomes",
+          "requirements",
+          "moduleLabel",
+          "introVideo",
+          "modules"
+        ]
+      },
+      "OpenCourseLessonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "article",
+              "quiz"
+            ],
+            "type": "string"
+          },
+          "readingMinutes": {
+            "type": "number"
+          },
+          "contentHtml": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sanitised HTML for an article; null for a quiz (questions stay on meetadev)."
+          },
+          "url": {
+            "type": "string",
+            "description": "The lesson on meetadev."
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "title",
+          "type",
+          "readingMinutes",
+          "contentHtml",
+          "url"
+        ]
+      },
+      "OpenProjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "technologies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isOpenSource": {
+            "type": "boolean"
+          },
+          "liveLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "gitRepo": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "archived",
+              "cancelled",
+              "completed",
+              "ongoing",
+              "paused"
+            ],
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "personal, professional, academic, freelance, open-source, client-work."
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO date."
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "likesCount": {
+            "type": "number"
+          },
+          "viewsCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The project on meetadev."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/OpenPersonDto"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "technologies",
+          "isOpenSource",
+          "liveLink",
+          "gitRepo",
+          "coverImageUrl",
+          "imageUrls",
+          "status",
+          "category",
+          "startDate",
+          "endDate",
+          "likesCount",
+          "viewsCount",
+          "createdAt",
+          "updatedAt",
+          "url",
+          "owner"
+        ]
+      },
+      "OpenProjectListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenProjectDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor"
+        ]
+      },
+      "OpenUserDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Handle, without the @."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name (the handle when no name is set)."
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "Their public profile page."
+          },
+          "bio": {
+            "type": "string",
+            "nullable": true
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "blogs": {
+                "type": "number"
+              },
+              "courses": {
+                "type": "number"
+              },
+              "projects": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "blogs",
+              "courses",
+              "projects"
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "name",
+          "avatarUrl",
+          "url",
+          "bio",
+          "counts"
+        ]
+      },
+      "OpenChangeDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "course",
+              "blog",
+              "project"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "change": {
+            "description": "`upserted`: (re)fetch it. `removed`: delete your copy.",
+            "enum": [
+              "removed",
+              "upserted"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "change",
+          "at"
+        ]
+      },
+      "OpenChangesPageDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenChangeDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Store it and pass it as `cursor` next time; it is kept even on the last page."
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "api-key": []
+    }
+  ]
+}

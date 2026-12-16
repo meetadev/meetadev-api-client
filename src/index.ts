@@ -1,5 +1,7 @@
 export {
   DEFAULT_BASE_URL,
+  DEFAULT_TIMEOUT_MS,
+  checkedBaseUrl,
   MeetadevApiError,
   MeetadevClient,
   ROUTES,

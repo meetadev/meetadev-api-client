@@ -136,7 +136,10 @@ export interface OpenCourseDto {
    */
   url: string;
   creator: OpenPersonDto;
-  description: string | null;
+  /**
+   * Plain text (all markup removed). Escape it like any text.
+   */
+  descriptionText: string | null;
   /**
    * Sanitised HTML of the description.
    */
@@ -341,9 +344,13 @@ export interface OpenSeriesDto {
   url: string;
   author: OpenPersonDto;
   /**
-   * Published posts in series order.
+   * Published posts in series order: the first 100.
    */
   posts: OpenBlogSummaryDto[];
+  /**
+   * More than 100 posts: page through all of them with `GET /open/blogs?series={slug}`.
+   */
+  hasMorePosts: boolean;
 }
 
 export interface OpenUserDto {

@@ -29,6 +29,14 @@ try {
 - Rules for using the content (credit, link back, `rel="canonical"`, delete removed items): https://meetadev.com/legal/api-terms
 - Full reference: https://api.meetadev.com/api/v1/open/docs
 
+## Security
+
+- **Your key stays with you.** The client sends it only to an `https:` base URL (plain `http:` only to localhost), never follows redirects, and never puts it in a URL.
+- **Every request times out** (30 s by default; set `timeoutMs`).
+- **Render safely.** Text fields are plain text: escape them. HTML comes only in `contentHtml` and `descriptionHtml`, already sanitised by meetadev. URL fields are absolute `https:` links (project links may be `http:`) or `null`.
+- **Don't share responses across keys.** The API marks them `Cache-Control: private`.
+- No runtime dependencies. Report a vulnerability privately to abuse@meetadev.com.
+
 ## Maintainers
 
 - `openapi.json` is a snapshot of the live public API document (`GET https://api.meetadev.com/api/v1/open/docs-json`).
@@ -44,6 +52,8 @@ pnpm test                           # drift tests fail if a route or query param
 If the tests fail, update `ROUTES` in `src/client.ts`.
 
 **Release:** bump `version` in `package.json`, then run `npm publish`. It refuses to publish stale types and builds first.
+
+**Accepted advisory:** `GHSA-c6wh-w8c3-cv3g` (glob ≤14.0.5) is ignored in `pnpm.auditConfig`. It comes only through Jest's dev-only reporter, which needs glob 7, so it is never shipped, and it requires attacker-controlled glob paths, which this repo doesn't have. Re-check when Jest moves to glob ≥14.0.6.
 
 ## License
 
