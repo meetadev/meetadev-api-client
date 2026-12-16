@@ -25,11 +25,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OsegoTech/meetadev-api-client.git"
+    "url": "git+https://github.com/meetadev/meetadev-api-client.git"
   },
   "homepage": "https://meetadev.com/developers",
   "bugs": {
-    "url": "https://github.com/OsegoTech/meetadev-api-client/issues"
+    "url": "https://github.com/meetadev/meetadev-api-client/issues"
   },
   "keywords": [
     "meetadev",
