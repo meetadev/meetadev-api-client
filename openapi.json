@@ -730,7 +730,7 @@
   },
   "info": {
     "title": "meetadev Public API",
-    "description": "Read public meetadev blogs, courses and projects from your own site or app.\n\n**Auth.** Create a key in Settings › Developers on meetadev, then send it as `X-Api-Key: mad_live_…` or `Authorization: Bearer mad_live_…`. Keep it on your server: never ship it in browser or app code.\n\n**Limits (free).** 60 requests a minute and 10,000 a day per key, and 30,000 a day per account across all its keys. Over a limit you get `429` with `Retry-After` (seconds).\n\n**Rendering safely.** Every text field is plain text: escape it like any user input. HTML appears only in `contentHtml` and `descriptionHtml`, already sanitised to a safe allow-list. Every URL field is an absolute `https:` URL (project links may be `http:`) or `null`. Responses are `Cache-Control: private`: never put them in a shared cache.\n\n**Errors.** Every error is `{ \"error\": { \"code\": \"…\", \"message\": \"…\" } }`. Codes: `missing_api_key`, `invalid_api_key`, `insufficient_scope`, `not_found`, `bad_request`, `invalid_cursor`, `lesson_locked`, `rate_limited`, `daily_quota_exceeded`, `resync_required`.\n\n**Paging.** Lists return `{ data, nextCursor }`; pass `nextCursor` as `cursor` until it is `null`. `limit` is 1–100 (default 20). `updatedSince` (ISO 8601) narrows any list.\n\n**Sync.** Call `GET /open/changes` with the `nextCursor` you stored last time: refetch every `upserted` item and delete every `removed` one. Removals are kept 90 days; an older position answers `410 resync_required`.\n\n**Using the content.** Wherever you show a post, course or project, link to its `url` on meetadev. When you republish a post's full text, add `<link rel=\"canonical\" href=\"{canonicalUrl}\">`. Delete content that `/open/changes` reports as removed; members can opt out and content can be taken down.",
+    "description": "Read public meetadev blogs, courses and projects from your own site or app.\n\n**New here?** Start with the [developer guide](https://meetadev.com/developers): get a key, make a first call, stay in sync. The rules are in the [API Terms](https://meetadev.com/legal/api-terms).\n\n**Auth.** Create a key in Settings › Developers on meetadev, then send it as `X-Api-Key: mad_live_…` or `Authorization: Bearer mad_live_…`. Keep it on your server: never ship it in browser or app code.\n\n**Limits (free).** 60 requests a minute and 10,000 a day per key, and 30,000 a day per account across all its keys. Every keyed response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (seconds) for the current minute, and `X-Daily-Quota-Limit`, `X-Daily-Quota-Remaining` and `X-Daily-Quota-Reset` (seconds) for the UTC day. Over a limit you get `429` with `Retry-After` (seconds).\n\n**Rendering safely.** Every text field is plain text: escape it like any user input. HTML appears only in `contentHtml` and `descriptionHtml`, already sanitised to a safe allow-list. Every URL field is an absolute `https:` URL (project links may be `http:`) or `null`. Responses are `Cache-Control: private`: never put them in a shared cache.\n\n**Errors.** Every error is `{ \"error\": { \"code\": \"…\", \"message\": \"…\" } }`. Codes: `missing_api_key`, `invalid_api_key`, `insufficient_scope`, `not_found`, `bad_request`, `invalid_cursor`, `lesson_locked`, `rate_limited`, `daily_quota_exceeded`, `resync_required`.\n\n**Paging.** Lists return `{ data, nextCursor }`; pass `nextCursor` as `cursor` until it is `null`. `limit` is 1–100 (default 20). `updatedSince` (ISO 8601) narrows any list.\n\n**Sync.** Call `GET /open/changes` with the `nextCursor` you stored last time: refetch every `upserted` item and delete every `removed` one. Removals are kept 90 days; an older position answers `410 resync_required`.\n\n**Using the content.** Wherever you show a post, course or project, link to its `url` on meetadev. When you republish a post's full text, add `<link rel=\"canonical\" href=\"{canonicalUrl}\">`. Delete content that `/open/changes` reports as removed; members can opt out and content can be taken down.",
     "version": "1",
     "contact": {}
   },
@@ -1132,13 +1132,13 @@
             "nullable": true
           },
           "level": {
+            "type": "string",
             "nullable": true,
             "enum": [
               "intermediate",
               "advanced",
               "beginner"
-            ],
-            "type": "string"
+            ]
           },
           "language": {
             "type": "string",
@@ -1276,11 +1276,11 @@
             "type": "string"
           },
           "type": {
+            "type": "string",
             "enum": [
               "article",
               "quiz"
-            ],
-            "type": "string"
+            ]
           },
           "readingMinutes": {
             "type": "number"
@@ -1501,11 +1501,11 @@
             "type": "string"
           },
           "type": {
+            "type": "string",
             "enum": [
               "article",
               "quiz"
-            ],
-            "type": "string"
+            ]
           },
           "readingMinutes": {
             "type": "number"
@@ -1710,23 +1710,23 @@
         "type": "object",
         "properties": {
           "type": {
+            "type": "string",
             "enum": [
               "course",
               "blog",
               "project"
-            ],
-            "type": "string"
+            ]
           },
           "id": {
             "type": "string"
           },
           "change": {
+            "type": "string",
             "description": "`upserted`: (re)fetch it. `removed`: delete your copy.",
             "enum": [
               "removed",
               "upserted"
-            ],
-            "type": "string"
+            ]
           },
           "at": {
             "type": "string"
