@@ -12,7 +12,7 @@ import type {
   OpenUserDto,
 } from './types.gen';
 
-export const DEFAULT_BASE_URL = 'https://api.meetadev.com/api/v1';
+export const DEFAULT_BASE_URL = 'https://meetadev.com/api/v1';
 
 /** Every route the client calls, with the query parameters it may send (checked against openapi.json in tests). */
 export const ROUTES = {

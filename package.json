@@ -1,6 +1,6 @@
 {
   "name": "@meetadev/api-client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Typed client for the meetadev public API: blogs, courses, projects and the change feed.",
   "license": "MIT",
   "main": "dist/index.js",

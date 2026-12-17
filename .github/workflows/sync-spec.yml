@@ -38,7 +38,7 @@ jobs:
       - name: Pull the live document and regenerate
         run: pnpm sync-spec
         env:
-          OPENAPI_URL: ${{ inputs.openapi_url || 'https://api.meetadev.com/api/v1/open/docs-json' }}
+          OPENAPI_URL: ${{ inputs.openapi_url || 'https://meetadev.com/api/v1/open/docs-json' }}
       - id: diff
         name: Anything changed?
         run: |

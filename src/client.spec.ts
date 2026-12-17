@@ -227,14 +227,14 @@ describe('MeetadevClient', () => {
 });
 
 describe('security hardening (audit 2026-12-16)', () => {
-  it.each(['http://api.meetadev.com/api/v1', 'ftp://x.example', 'javascript:alert(1)', 'not a url', 'https://user:pw@api.meetadev.com/api/v1', 'https://api.meetadev.com/api/v1?x=1'])(
+  it.each(['http://meetadev.com/api/v1', 'ftp://x.example', 'javascript:alert(1)', 'not a url', 'https://user:pw@meetadev.com/api/v1', 'https://meetadev.com/api/v1?x=1'])(
     'refuses base URL %s',
     (url) => {
       expect(() => new MeetadevClient({ apiKey: KEY, baseUrl: url })).toThrow();
     },
   );
 
-  it.each(['https://api.meetadev.com/api/v1/', 'http://localhost:3001/api/v1', 'http://127.0.0.1:3001/api/v1'])('accepts %s', (url) => {
+  it.each(['https://meetadev.com/api/v1/', 'http://localhost:3001/api/v1', 'http://127.0.0.1:3001/api/v1'])('accepts %s', (url) => {
     expect(() => checkedBaseUrl(url)).not.toThrow();
   });
 
@@ -277,3 +277,10 @@ describe('security hardening (audit 2026-12-16)', () => {
   });
 });
 
+
+describe('default server', () => {
+  // 0.1.0 shipped with api.meetadev.com, a host that does not exist; production serves the API under meetadev.com.
+  it('is the production API on meetadev.com', () => {
+    expect(DEFAULT_BASE_URL).toBe('https://meetadev.com/api/v1');
+  });
+});

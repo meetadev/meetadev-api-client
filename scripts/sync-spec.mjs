@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const url = process.env.OPENAPI_URL ?? 'https://api.meetadev.com/api/v1/open/docs-json';
+const url = process.env.OPENAPI_URL ?? 'https://meetadev.com/api/v1/open/docs-json';
 const res = await fetch(url);
 if (!res.ok) {
   console.error(`Could not fetch ${url}: HTTP ${res.status}`);

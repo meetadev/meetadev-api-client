@@ -27,7 +27,7 @@ try {
 - Get a key in **Settings › Developers** on meetadev. Keep it on your server.
 - Limits: 60 requests a minute and 10,000 a day per key. A 429 has `err.retryAfter`.
 - Rules for using the content (credit, link back, `rel="canonical"`, delete removed items): https://meetadev.com/legal/api-terms
-- Full reference: https://api.meetadev.com/api/v1/open/docs
+- Full reference: https://meetadev.com/api/v1/open/docs
 
 ## Security
 
@@ -39,7 +39,7 @@ try {
 
 ## Maintainers
 
-- `openapi.json` is a snapshot of the live public API document (`GET https://api.meetadev.com/api/v1/open/docs-json`).
+- `openapi.json` is a snapshot of the live public API document (`GET https://meetadev.com/api/v1/open/docs-json`).
 - `src/types.gen.ts` is generated from it by `scripts/generate-types.mjs`. Never edit it by hand.
 
 **When the API changes**, the daily **Sync API spec** workflow opens a pull request with the new document and types. To do it by hand:
